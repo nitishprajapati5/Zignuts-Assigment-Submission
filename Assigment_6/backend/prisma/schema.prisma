@@ -1,0 +1,49 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Registration{
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  email       String   @unique
+  password    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  isVerified  Boolean  @default(false)
+  isAdmin     Boolean  @default(false)
+  isDeleted   Boolean  @default(false)
+}
+
+model Category{
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  categoryName String @unique
+  isDeleted Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+  blogs Blog[]
+}
+
+model Blog{
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  title String 
+  slug String @unique
+  categoryId String @db.ObjectId
+  category Category @relation(fields: [categoryId],references: [id]) 
+  description String
+  publishDate DateTime
+  thumbnail String
+  featuredImage String
+  isDeleted Boolean @default(false)
+}
